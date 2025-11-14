@@ -1,0 +1,486 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Weekly To-Do App</title>
+    <style>
+        * {
+            margin: 0;
+            padding: 0;
+            box-sizing: border-box;
+        }
+
+        :root {
+            --bg-primary: #f5f7fa;
+            --bg-secondary: #ffffff;
+            --text-primary: #2d3748;
+            --text-secondary: #718096;
+            --border: #e2e8f0;
+            --shadow: rgba(0, 0, 0, 0.1);
+            --monday: #4299e1;
+            --tuesday: #48bb78;
+            --wednesday: #ed8936;
+            --thursday: #9f7aea;
+            --friday: #f56565;
+            --saturday: #38b2ac;
+            --sunday: #ed64a6;
+        }
+
+        [data-theme="dark"] {
+            --bg-primary: #1a202c;
+            --bg-secondary: #2d3748;
+            --text-primary: #e2e8f0;
+            --text-secondary: #a0aec0;
+            --border: #4a5568;
+            --shadow: rgba(0, 0, 0, 0.3);
+        }
+
+        body {
+            font-family: 'Segoe UI', Tahoma, Geneva, Verdana, sans-serif;
+            background: var(--bg-primary);
+            color: var(--text-primary);
+            padding: 20px;
+            transition: all 0.3s ease;
+        }
+
+        .header {
+            display: flex;
+            justify-content: space-between;
+            align-items: center;
+            margin-bottom: 30px;
+            padding: 20px;
+            background: var(--bg-secondary);
+            border-radius: 12px;
+            box-shadow: 0 2px 8px var(--shadow);
+        }
+
+        h1 {
+            font-size: 28px;
+            font-weight: 600;
+        }
+
+        .theme-toggle {
+            padding: 10px 20px;
+            background: var(--text-primary);
+            color: var(--bg-primary);
+            border: none;
+            border-radius: 8px;
+            cursor: pointer;
+            font-size: 14px;
+            font-weight: 500;
+            transition: transform 0.2s ease;
+        }
+
+        .theme-toggle:hover {
+            transform: scale(1.05);
+        }
+
+        .week-container {
+            display: grid;
+            grid-template-columns: repeat(auto-fit, minmax(320px, 1fr));
+            gap: 20px;
+        }
+
+        .day-card {
+            background: var(--bg-secondary);
+            border-radius: 12px;
+            padding: 20px;
+            box-shadow: 0 4px 12px var(--shadow);
+            transition: transform 0.3s ease, box-shadow 0.3s ease;
+            animation: fadeIn 0.5s ease;
+        }
+
+        @keyframes fadeIn {
+            from {
+                opacity: 0;
+                transform: translateY(20px);
+            }
+            to {
+                opacity: 1;
+                transform: translateY(0);
+            }
+        }
+
+        .day-card:hover {
+            transform: translateY(-5px);
+            box-shadow: 0 6px 16px var(--shadow);
+        }
+
+        .day-header {
+            display: flex;
+            justify-content: space-between;
+            align-items: center;
+            margin-bottom: 15px;
+            padding-bottom: 15px;
+            border-bottom: 3px solid;
+        }
+
+        .day-title {
+            font-size: 20px;
+            font-weight: 600;
+        }
+
+        .day-tag {
+            padding: 4px 12px;
+            border-radius: 20px;
+            font-size: 12px;
+            font-weight: 600;
+        }
+
+        .working-tag {
+            background: #48bb78;
+            color: white;
+        }
+
+        .holiday-tag {
+            background: #f56565;
+            color: white;
+        }
+
+        .today-tag {
+            background: #ffd700;
+            color: #2d3748;
+            margin-left: 8px;
+        }
+
+        .category {
+            margin-bottom: 20px;
+        }
+
+        .category-header {
+            font-size: 14px;
+            font-weight: 600;
+            margin-bottom: 8px;
+            padding: 8px;
+            border-radius: 6px;
+            background: var(--bg-primary);
+        }
+
+        .health { color: #e53e3e; }
+        .academic { color: #3182ce; }
+        .administrative { color: #38a169; }
+        .research { color: #805ad5; }
+        .personal { color: #d69e2e; }
+        .pending { color: #e53e3e; }
+        .remark { color: #718096; }
+
+        .task-input-container {
+            display: flex;
+            gap: 8px;
+            margin-bottom: 8px;
+        }
+
+        .task-input {
+            flex: 1;
+            padding: 8px 12px;
+            border: 2px solid var(--border);
+            border-radius: 6px;
+            background: var(--bg-primary);
+            color: var(--text-primary);
+            font-size: 14px;
+            transition: border 0.2s ease;
+        }
+
+        .task-input:focus {
+            outline: none;
+            border-color: var(--text-primary);
+        }
+
+        .priority-select {
+            padding: 8px;
+            border: 2px solid var(--border);
+            border-radius: 6px;
+            background: var(--bg-primary);
+            color: var(--text-primary);
+            font-size: 14px;
+            cursor: pointer;
+        }
+
+        .add-btn {
+            padding: 8px 16px;
+            background: var(--text-primary);
+            color: var(--bg-primary);
+            border: none;
+            border-radius: 6px;
+            cursor: pointer;
+            font-size: 14px;
+            font-weight: 500;
+            transition: transform 0.2s ease;
+        }
+
+        .add-btn:hover {
+            transform: scale(1.05);
+        }
+
+        .task-list {
+            list-style: none;
+        }
+
+        .task-item {
+            display: flex;
+            align-items: center;
+            gap: 10px;
+            padding: 10px;
+            margin-bottom: 8px;
+            background: var(--bg-primary);
+            border-radius: 6px;
+            border-left: 4px solid var(--text-primary);
+            transition: all 0.3s ease;
+            animation: slideIn 0.3s ease;
+        }
+
+        @keyframes slideIn {
+            from {
+                opacity: 0;
+                transform: translateX(-20px);
+            }
+            to {
+                opacity: 1;
+                transform: translateX(0);
+            }
+        }
+
+        .task-item.completed {
+            text-decoration: line-through;
+            opacity: 0.6;
+        }
+
+        .task-checkbox {
+            width: 18px;
+            height: 18px;
+            cursor: pointer;
+        }
+
+        .task-text {
+            flex: 1;
+            font-size: 14px;
+        }
+
+        .priority-badge {
+            padding: 2px 8px;
+            border-radius: 12px;
+            font-size: 11px;
+            font-weight: 600;
+        }
+
+        .priority-high {
+            background: #fc8181;
+            color: white;
+        }
+
+        .priority-medium {
+            background: #f6ad55;
+            color: white;
+        }
+
+        .priority-low {
+            background: #68d391;
+            color: white;
+        }
+
+        .delete-btn {
+            padding: 4px 8px;
+            background: #fc8181;
+            color: white;
+            border: none;
+            border-radius: 4px;
+            cursor: pointer;
+            font-size: 12px;
+            transition: background 0.2s ease;
+        }
+
+        .delete-btn:hover {
+            background: #f56565;
+        }
+
+        .monday .day-header { border-color: var(--monday); }
+        .tuesday .day-header { border-color: var(--tuesday); }
+        .wednesday .day-header { border-color: var(--wednesday); }
+        .thursday .day-header { border-color: var(--thursday); }
+        .friday .day-header { border-color: var(--friday); }
+        .saturday .day-header { border-color: var(--saturday); }
+        .sunday .day-header { border-color: var(--sunday); }
+    </style>
+</head>
+<body>
+    <div class="header">
+        <h1>📅 Personalized Weekly To-Do Planner for Rahul M. Samant </h1>
+        <button class="theme-toggle" onclick="toggleTheme()">🌓 Toggle Theme</button>
+    </div>
+
+    <div class="week-container" id="weekContainer"></div>
+
+    <script>
+        const weekdays = ['Monday', 'Tuesday', 'Wednesday', 'Thursday', 'Friday', 'Saturday', 'Sunday'];
+        const workdayCategories = ['Health', 'Academic', 'Administrative', 'Research', 'Personal'];
+        const weekendCategories = ['Pending', 'Remark'];
+
+        let tasks = JSON.parse(localStorage.getItem('weeklyTasks')) || {};
+
+        function getTodayDay() {
+            const days = ['Sunday', 'Monday', 'Tuesday', 'Wednesday', 'Thursday', 'Friday', 'Saturday'];
+            return days[new Date().getDay()];
+        }
+
+        function saveToStorage() {
+            localStorage.setItem('weeklyTasks', JSON.stringify(tasks));
+        }
+
+        function isWeekend(day) {
+            return day === 'Saturday' || day === 'Sunday';
+        }
+
+        function getUnfinishedTasks() {
+            const unfinished = [];
+            weekdays.slice(0, 5).forEach(day => {
+                if (tasks[day]) {
+                    workdayCategories.forEach(category => {
+                        if (tasks[day][category]) {
+                            tasks[day][category].forEach(task => {
+                                if (!task.completed) {
+                                    unfinished.push({
+                                        day,
+                                        category,
+                                        ...task
+                                    });
+                                }
+                            });
+                        }
+                    });
+                }
+            });
+            return unfinished;
+        }
+
+        function addTask(day, category, text, priority = 'medium') {
+            if (!text.trim()) return;
+            
+            if (!tasks[day]) tasks[day] = {};
+            if (!tasks[day][category]) tasks[day][category] = [];
+            
+            tasks[day][category].push({
+                id: Date.now(),
+                text: text.trim(),
+                completed: false,
+                priority: priority
+            });
+            
+            saveToStorage();
+            renderWeek();
+        }
+
+        function toggleTask(day, category, taskId) {
+            const task = tasks[day][category].find(t => t.id === taskId);
+            if (task) {
+                task.completed = !task.completed;
+                saveToStorage();
+                renderWeek();
+            }
+        }
+
+        function deleteTask(day, category, taskId) {
+            tasks[day][category] = tasks[day][category].filter(t => t.id !== taskId);
+            saveToStorage();
+            renderWeek();
+        }
+
+        function renderCategory(day, category) {
+            const categoryTasks = tasks[day] && tasks[day][category] ? tasks[day][category] : [];
+            
+            return `
+                <div class="category">
+                    <div class="category-header ${category.toLowerCase()}">${category}</div>
+                    ${category !== 'Pending' && category !== 'Remark' ? `
+                    <div class="task-input-container">
+                        <input type="text" 
+                               class="task-input" 
+                               placeholder="Add ${category.toLowerCase()} task..."
+                               id="input-${day}-${category}"
+                               onkeypress="if(event.key === 'Enter') addTaskFromInput('${day}', '${category}')">
+                        ${!isWeekend(day) ? `
+                        <select class="priority-select" id="priority-${day}-${category}">
+                            <option value="low">Low</option>
+                            <option value="medium" selected>Medium</option>
+                            <option value="high">High</option>
+                        </select>
+                        ` : ''}
+                        <button class="add-btn" onclick="addTaskFromInput('${day}', '${category}')">+</button>
+                    </div>
+                    ` : ''}
+                    <ul class="task-list">
+                        ${categoryTasks.map(task => `
+                            <li class="task-item ${task.completed ? 'completed' : ''}">
+                                <input type="checkbox" 
+                                       class="task-checkbox" 
+                                       ${task.completed ? 'checked' : ''}
+                                       onchange="toggleTask('${day}', '${category}', ${task.id})">
+                                <span class="task-text">${task.text}</span>
+                                ${task.priority ? `<span class="priority-badge priority-${task.priority}">${task.priority.toUpperCase()}</span>` : ''}
+                                ${task.day ? `<span class="priority-badge" style="background: #4299e1; color: white;">${task.day}</span>` : ''}
+                                <button class="delete-btn" onclick="deleteTask('${day}', '${category}', ${task.id})">×</button>
+                            </li>
+                        `).join('')}
+                    </ul>
+                </div>
+            `;
+        }
+
+        function renderDay(day) {
+            const today = getTodayDay();
+            const isToday = day === today;
+            const weekend = isWeekend(day);
+            const categories = weekend ? weekendCategories : workdayCategories;
+            
+            if (weekend && day === 'Saturday') {
+                if (!tasks[day]) tasks[day] = {};
+                tasks[day]['Pending'] = getUnfinishedTasks();
+                if (!tasks[day]['Remark']) tasks[day]['Remark'] = [];
+            }
+            
+            return `
+                <div class="day-card ${day.toLowerCase()}">
+                    <div class="day-header">
+                        <div>
+                            <span class="day-title">${day}</span>
+                            ${isToday ? '<span class="day-tag today-tag">TODAY</span>' : ''}
+                        </div>
+                        <span class="day-tag ${weekend ? 'holiday-tag' : 'working-tag'}">
+                            ${weekend ? 'Holiday' : 'Working'}
+                        </span>
+                    </div>
+                    ${categories.map(cat => renderCategory(day, cat)).join('')}
+                </div>
+            `;
+        }
+
+        function renderWeek() {
+            const container = document.getElementById('weekContainer');
+            container.innerHTML = weekdays.map(day => renderDay(day)).join('');
+        }
+
+        function addTaskFromInput(day, category) {
+            const input = document.getElementById(`input-${day}-${category}`);
+            const prioritySelect = document.getElementById(`priority-${day}-${category}`);
+            const priority = prioritySelect ? prioritySelect.value : 'medium';
+            
+            addTask(day, category, input.value, priority);
+            input.value = '';
+        }
+
+        function toggleTheme() {
+            const currentTheme = document.documentElement.getAttribute('data-theme');
+            const newTheme = currentTheme === 'dark' ? 'light' : 'dark';
+            document.documentElement.setAttribute('data-theme', newTheme);
+            localStorage.setItem('theme', newTheme);
+        }
+
+        // Load theme
+        const savedTheme = localStorage.getItem('theme') || 'light';
+        document.documentElement.setAttribute('data-theme', savedTheme);
+
+        // Initial render
+        renderWeek();
+    </script>
+</body>
+</html>
